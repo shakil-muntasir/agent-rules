@@ -24,15 +24,26 @@ backup_and_link() {
 backup_and_link "$REPO/CLAUDE.md"  "$HOME/.claude/CLAUDE.md"
 backup_and_link "$REPO/RTK.md"     "$HOME/.claude/RTK.md"
 
-backup_and_link "$REPO/RTK.md" "$HOME/.codex/RTK.md"
+generate_agents() {
+  local dir="$1"
+  local dst="$dir/AGENTS.md"
+  mkdir -p "$dir"
+  if [[ -e "$dst" && ! -L "$dst" ]]; then
+    mv "$dst" "${dst}.backup.${TIMESTAMP}"
+    echo "Backed up: $dst → ${dst}.backup.${TIMESTAMP}"
+  fi
+  sed "s|@RTK\.md|@$dir/RTK.md|g" "$REPO/AGENTS.md" > "$dst"
+  echo "Generated: $dst"
+}
 
-# Codex does not support relative @includes, so generate ~/.codex/AGENTS.md
-# with @RTK.md resolved to the absolute symlinked path.
-CODEX_AGENTS="$HOME/.codex/AGENTS.md"
-mkdir -p "$HOME/.codex"
-if [[ -e "$CODEX_AGENTS" && ! -L "$CODEX_AGENTS" ]]; then
-  mv "$CODEX_AGENTS" "${CODEX_AGENTS}.backup.${TIMESTAMP}"
-  echo "Backed up: $CODEX_AGENTS → ${CODEX_AGENTS}.backup.${TIMESTAMP}"
-fi
-sed "s|@RTK\.md|@$HOME/.codex/RTK.md|g" "$REPO/AGENTS.md" > "$CODEX_AGENTS"
-echo "Generated: $CODEX_AGENTS"
+# Codex
+backup_and_link "$REPO/RTK.md" "$HOME/.codex/RTK.md"
+generate_agents "$HOME/.codex"
+
+# OpenCode (also reads ~/.claude/CLAUDE.md natively — no extra step needed)
+backup_and_link "$REPO/RTK.md" "$HOME/.config/opencode/RTK.md"
+generate_agents "$HOME/.config/opencode"
+
+# Pi
+backup_and_link "$REPO/RTK.md" "$HOME/.pi/agent/RTK.md"
+generate_agents "$HOME/.pi/agent"
