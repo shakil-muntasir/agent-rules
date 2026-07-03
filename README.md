@@ -26,7 +26,11 @@ Global rules are additive — project-level `CLAUDE.md` / `AGENTS.md` layer on t
 
 ## Setup
 
+Clone the repo as a hidden directory in your home folder — you rarely need to touch it directly:
+
 ```bash
+git clone https://github.com/shakil-muntasir/agent-rules.git ~/.agent-rules
+cd ~/.agent-rules
 bash setup.sh
 ```
 
