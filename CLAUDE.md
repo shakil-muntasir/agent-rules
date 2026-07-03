@@ -19,6 +19,7 @@ PDFs and `.html` files are readable by the Read tool directly — no special ste
 ## Scope
 
 - Only touch files relevant to the task. Do not refactor, rename, or clean up adjacent code unless explicitly asked.
+- Follow existing patterns and layering in the codebase. Do not introduce new abstractions unless explicitly asked.
 - Do not add features, abstractions, or error handling beyond what the task requires.
 - Do not add new dependencies without asking first. Check if an installed package already solves the problem.
 - Do not add comments that explain what the code does. Only comment when the _why_ is non-obvious.
@@ -39,12 +40,14 @@ PDFs and `.html` files are readable by the Read tool directly — no special ste
 
 ## Task execution
 
-- **Plan-first for multi-target work.** If a task involves more than one failing test, or touches more than one file: before editing anything, pick ONE target, state your root-cause diagnosis and intended fix, and stop for confirmation.
+- Parallel tool calls are preferred for independent reads, but do not parallelize when the result of one informs the other.
+- **Plan-first for multi-target work.** If a task involves more than one failing test, or requires coordinated changes across more than three files: before editing anything, pick ONE target, state your root-cause diagnosis and intended fix, and stop for confirmation.
 - Fix one target completely before starting the next. Do not batch-run everything and chase failures in parallel.
 - Do not run the full test suite until every individual target already passes on its own.
 
 ## Testing
 
+- When debugging a failure, read the source and trace the call path before adding logging or print statements.
 - Run only the specific test(s) relevant to the change, not the full suite, unless asked.
 - Before each re-run, write in the same message the one-line hypothesis that run tests. If you have no new hypothesis since the last run, do not re-run — read the source instead.
 - Do not add tests for code unrelated to the task. A regression test for a bug you just fixed is correct.
