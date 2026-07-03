@@ -7,15 +7,22 @@ Personalized global rules for AI coding agents, managed from one repo and symlin
 | File | Purpose |
 |------|---------|
 | `CLAUDE.md` | Global rules for Claude Code (`~/.claude/CLAUDE.md`) |
-| `AGENTS.md` | Global rules for OpenAI Codex (`~/.codex/AGENTS.md`) |
+| `AGENTS.md` | Global rules for Codex, OpenCode, and Pi |
 | `RTK.md` | Token-efficient shell usage rules, included by both |
-| `setup.sh` | Installs symlinks/generated files into `~/.claude` and `~/.codex` |
+| `setup.sh` | Installs symlinks/generated files for all supported harnesses |
 
-## How it works
+## Supported harnesses
 
-- **Claude Code** loads `~/.claude/CLAUDE.md` as global rules, then adds any project-level `CLAUDE.md` on top. Both are additive.
-- **Codex** loads `~/.codex/AGENTS.md` as global rules, then adds any project-level `AGENTS.md` on top. Both are additive.
-- `RTK.md` is referenced via `@RTK.md` in `CLAUDE.md` (Claude resolves it relative to `~/.claude/`). For Codex, `setup.sh` generates `~/.codex/AGENTS.md` with the absolute path substituted, since Codex does not support relative includes.
+| Harness | Global rules path | How |
+|---------|-------------------|-----|
+| Claude Code | `~/.claude/CLAUDE.md` | Symlink |
+| Codex | `~/.codex/AGENTS.md` | Generated |
+| OpenCode | `~/.config/opencode/AGENTS.md` | Generated (also reads `~/.claude/CLAUDE.md` natively) |
+| Pi | `~/.pi/agent/AGENTS.md` | Generated |
+
+Global rules are additive — project-level `CLAUDE.md` / `AGENTS.md` layer on top.
+
+`RTK.md` is referenced via `@RTK.md` in `CLAUDE.md` (Claude resolves it relative to `~/.claude/`). For all other harnesses, `setup.sh` generates the `AGENTS.md` with the absolute RTK path substituted, since they do not support relative includes.
 
 ## Setup
 
@@ -23,16 +30,11 @@ Personalized global rules for AI coding agents, managed from one repo and symlin
 bash setup.sh
 ```
 
-This will:
-- Symlink `CLAUDE.md` and `RTK.md` into `~/.claude/`
-- Symlink `RTK.md` into `~/.codex/`
-- Generate `~/.codex/AGENTS.md` with the absolute RTK path resolved
-
-Existing files are backed up with a timestamp (`.backup.YYYYMMDD_HHMMSS`) before being replaced. Re-running is safe and idempotent.
+The script skips any harness that isn't installed and prints a warning instead of failing. Existing files are backed up with a timestamp (`.backup.YYYYMMDD_HHMMSS`) before being replaced. Re-running is safe and idempotent.
 
 ## Updating rules
 
-Edit any file in this repo and re-run `setup.sh`. Claude Code picks up `CLAUDE.md` changes immediately via the symlink. Codex requires re-running `setup.sh` to regenerate `~/.codex/AGENTS.md`.
+Edit any file in this repo and re-run `setup.sh`. Claude Code picks up `CLAUDE.md` changes immediately via the symlink. All other harnesses require re-running `setup.sh` to regenerate their `AGENTS.md`.
 
 ## Dependencies
 
